@@ -6,9 +6,11 @@
 
 <p align="center"><b>One update policy for every lexcipher-sec repository: pinned, scheduled, security first.</b></p>
 
-This repository is the org-wide [Renovate](https://docs.renovatebot.com/) configuration.
-The Mend Renovate app reads `org-inherited-config.json` for **every** repository in the
-org, so a new repository gets updates without any setup. A repository can also extend
+This repository is the org-wide [Renovate](https://docs.renovatebot.com/) configuration
+**and** the self-hosted Renovate runner. `.github/workflows/renovate.yml` runs every hour
+as the `lexcipher-renovate` GitHub App, which is installed on all repositories. Every
+repository inherits `org-inherited-config.json` (which extends `default.json`), so a new
+repository gets updates with no setup and no onboarding PR. A repository can also extend
 the preset explicitly:
 
 ```json

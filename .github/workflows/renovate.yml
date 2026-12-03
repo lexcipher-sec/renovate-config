@@ -1,0 +1,49 @@
+# Self-hosted Renovate for the whole org, authenticated as the `lexcipher-renovate`
+# GitHub App (installed on all repositories). Every repository inherits
+# org-inherited-config.json -> default.json from this repository; no onboarding PRs.
+#
+# Needs: variable RENOVATE_APP_ID, secret RENOVATE_APP_PRIVATE_KEY.
+name: renovate
+on:
+  schedule:
+    - cron: "15 * * * *"   # hourly; default.json decides when update PRs may be opened
+  workflow_dispatch:
+    inputs:
+      log-level:
+        description: Renovate log level
+        type: choice
+        options: [info, debug]
+        default: info
+  push:
+    branches: [main]
+    paths: [default.json, org-inherited-config.json, .github/workflows/renovate.yml]
+permissions:
+  contents: read
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+jobs:
+  renovate:
+    name: renovate (lexcipher-sec/*)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.RENOVATE_APP_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: renovatebot/github-action@v48.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+        env:
+          LOG_LEVEL: ${{ inputs.log-level || 'info' }}
+          RENOVATE_PLATFORM: github
+          RENOVATE_AUTODISCOVER: "true"
+          RENOVATE_AUTODISCOVER_FILTER: "${{ github.repository_owner }}/*"
+          RENOVATE_INHERIT_CONFIG: "true"
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: "optional"
+          RENOVATE_USERNAME: "lexcipher-renovate[bot]"
+          RENOVATE_GIT_AUTHOR: "lexcipher-renovate[bot] <364567586+lexcipher-renovate[bot]@users.noreply.github.com>"
