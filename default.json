@@ -1,0 +1,137 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "lexcipher-sec org policy: secure, continuous dependency updates.",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":semanticCommitScopeDisabled",
+    ":timezone(UTC)",
+    "security:openssf-scorecard"
+  ],
+  "labels": [
+    "type: dependencies"
+  ],
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency dashboard",
+    "labels": [
+      "type: dependencies"
+    ]
+  },
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "rebaseWhen": "behind-base-branch",
+  "platformAutomerge": true,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": [
+      "at any time"
+    ],
+    "minimumReleaseAge": null,
+    "labels": [
+      "type: dependencies",
+      "type: security",
+      "priority: high"
+    ],
+    "automerge": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* 0-5 * * 1"
+    ],
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Majors: never automerged, always reviewed.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "labels": [
+        "type: dependencies",
+        "breaking"
+      ],
+      "dependencyDashboardApproval": false
+    },
+    {
+      "description": "GitHub Actions: pinned to commit digests, non-major updates grouped and automerged after CI passes.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "github-actions (non-major)",
+      "automerge": true
+    },
+    {
+      "description": "Container images used in CI and Containerfiles: digests pinned, non-major automerged after CI passes.",
+      "matchManagers": [
+        "dockerfile",
+        "github-actions"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pinDigest"
+      ],
+      "groupName": "container images (non-major)",
+      "automerge": true
+    },
+    {
+      "description": "Rust crates: non-major grouped. Automerged only for 0.x-safe patch updates; minors need review.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "rust crates (non-major)"
+    },
+    {
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
+    },
+    {
+      "description": "Crypto and FFI-adjacent crates are security-sensitive: always reviewed by a human.",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchPackageNames": [
+        "sha2",
+        "zerocopy",
+        "libc",
+        "/^ring$/",
+        "/^rustls/",
+        "/^openssl/"
+      ],
+      "automerge": false,
+      "labels": [
+        "type: dependencies",
+        "type: security"
+      ]
+    }
+  ]
+}
