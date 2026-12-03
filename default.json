@@ -11,11 +11,13 @@
   "labels": [
     "type: dependencies"
   ],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Dependency dashboard",
-  "dependencyDashboardLabels": [
-    "type: dependencies"
-  ],
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency dashboard",
+    "labels": [
+      "type: dependencies"
+    ]
+  },
   "schedule": [
     "* 0-5 * * 1"
   ],
