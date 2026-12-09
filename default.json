@@ -132,6 +132,16 @@
         "type: dependencies",
         "type: security"
       ]
+    },
+    {
+      "description": "Byte Buddy: -jdk5 versions are a Java 5 compatible build of the same release, not a newer one. The regular jar (Java 8 baseline) is the one we use.",
+      "matchDatasources": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "net.bytebuddy:*"
+      ],
+      "allowedVersions": "!/-jdk5$/"
     }
   ]
 }
